@@ -655,8 +655,8 @@ app.get('/api/stream/hindi', async (req, res) => {
   const episodeNum = parseInt(e, 10) || 1;
   
   const fallbackEmbedUrl = type === 'tv'
-    ? `https://vidlink.pro/tv/${tmdbId}/${seasonNum}/${episodeNum}?primaryLang=hi&autoplay=true&title=true`
-    : `https://vidlink.pro/movie/${tmdbId}?primaryLang=hi&autoplay=true&title=true`;
+    ? `https://nxsha.space/embed/tv/${tmdbId}/${seasonNum}/${episodeNum}`
+    : `https://nxsha.space/embed/movie/${tmdbId}`;
 
   try {
     let title = '';
@@ -854,6 +854,77 @@ app.get('/player/indstream', async (req, res) => {
     <span class="badge">🇮🇳 Hindi Dubbed (Server 2)</span>
   </div>
   <iframe src="${playerTarget}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+</body>
+</html>`;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  return res.send(html);
+});
+
+// Dedicated Nxsha / Multimovies Hindi Dubbed Player Embed Route (Server 3 - from dipender98/Indflix)
+app.get('/player/nxsha', (req, res) => {
+  const { id, tmdb, type = 'movie', s = 1, e = 1 } = req.query;
+  const tmdbId = String(id || tmdb || '550').trim();
+  const seasonNum = parseInt(s, 10) || 1;
+  const episodeNum = parseInt(e, 10) || 1;
+
+  const embedUrl = type === 'tv'
+    ? `https://nxsha.space/embed/tv/${tmdbId}/${seasonNum}/${episodeNum}`
+    : `https://nxsha.space/embed/movie/${tmdbId}`;
+
+  const fallbackUrl = type === 'tv'
+    ? `https://vsembed.ru/embed/${tmdbId}/${seasonNum}-${episodeNum}`
+    : `https://vsembed.ru/embed/${tmdbId}`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOVIE REDX - Hindi Player 3 (Nxsha Stream)</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:100%; height:100%; background:#000; color:#fff; overflow:hidden; }
+    iframe { width:100%; height:100%; border:0; background:#000; display:block; }
+    .badge-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0.85;
+      transition: opacity 0.3s ease;
+    }
+    body:hover .badge-bar { opacity: 1; }
+    .badge {
+      background: linear-gradient(135deg, rgba(255, 153, 51, 0.4), rgba(19, 136, 8, 0.4));
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 153, 51, 0.6);
+      color: #ffca80;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="badge-bar">
+    <span class="badge">🇮🇳 Hindi Dubbed (Server 3)</span>
+  </div>
+  <iframe id="nxsha-frame" src="${embedUrl}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+  <script>
+    const frame = document.getElementById('nxsha-frame');
+    frame.onerror = function() {
+      frame.src = '${fallbackUrl}';
+    };
+  </script>
 </body>
 </html>`;
 

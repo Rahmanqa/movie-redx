@@ -10,7 +10,7 @@
       "tvTemplate": "/player/hindi?id={id}&type=tv&s={s}&e={e}",
       "type": "embed",
       "lang": "hi",
-      "hindiNote": "Dedicated HD Hindi Dubbed Server (Direct Stream)"
+      "hindiNote": "CastleTV HD Hindi Dubbed Stream"
     },
     {
       "id": "server_2_hindi",
@@ -19,34 +19,34 @@
       "tvTemplate": "/player/indstream?id={id}&imdb={imdb}&type=tv&s={s}&e={e}",
       "type": "embed",
       "lang": "hi",
-      "hindiNote": "Dedicated Hindi Dubbed Server (8Stream CDN)"
+      "hindiNote": "8Stream Indian CDN Hindi Dubbed"
     },
     {
       "id": "server_3_hindi",
       "name": "Server 3 🇮🇳",
-      "movieTemplate": "https://vidlink.pro/movie/{id}?primaryLang=hi&autoplay=true&title=true",
-      "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?primaryLang=hi&autoplay=true&title=true",
+      "movieTemplate": "/player/nxsha?id={id}&type=movie",
+      "tvTemplate": "/player/nxsha?id={id}&type=tv&s={s}&e={e}",
       "type": "embed",
       "lang": "hi",
-      "hindiNote": "Dedicated Hindi Dubbed Server (Auto Hindi Audio)"
+      "hindiNote": "Nxsha Multimovies Hindi Dubbed"
     },
     {
       "id": "server_4_english",
       "name": "Server 4 🇬🇧",
-      "movieTemplate": "https://vidlink.pro/movie/{id}?autoplay=true&title=true",
-      "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?autoplay=true&title=true",
-      "type": "embed",
-      "lang": "en",
-      "hindiNote": "English Audio Server"
-    },
-    {
-      "id": "server_5_english",
-      "name": "Server 5 🇬🇧",
       "movieTemplate": "https://vidcore.org/embed/movie/{id}",
       "tvTemplate": "https://vidcore.org/embed/tv/{id}/{s}/{e}",
       "type": "embed",
       "lang": "en",
-      "hindiNote": "English Audio Server"
+      "hindiNote": "VidCore English Audio Server"
+    },
+    {
+      "id": "server_5_english",
+      "name": "Server 5 🇬🇧",
+      "movieTemplate": "https://vidsrc.me/embed/movie?tmdb={id}",
+      "tvTemplate": "https://vidsrc.me/embed/tv?tmdb={id}&season={s}&episode={e}",
+      "type": "embed",
+      "lang": "en",
+      "hindiNote": "VidSrc English Audio Server"
     }
   ],
   "monetization": {
