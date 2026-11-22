@@ -26,25 +26,25 @@ const DEFAULT_SERVERS = [
     "tvTemplate": "/player/hindi?id={id}&type=tv&s={s}&e={e}",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "CastleTV HD Hindi Dubbed (Direct Stream)"
+    "hindiNote": "Dedicated Hindi Dubbed Server (HD Direct Stream)"
   },
   {
     "id": "server_2_hindi",
     "name": "Server 2 🇮🇳",
-    "movieTemplate": "https://vidsrc.me/embed/movie?tmdb={id}",
-    "tvTemplate": "https://vidsrc.me/embed/tv?tmdb={id}&season={s}&episode={e}",
+    "movieTemplate": "https://vidlink.pro/movie/{id}?primaryLang=hi&autoplay=true&title=true",
+    "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?primaryLang=hi&autoplay=true&title=true",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "VidSrc Multi-Audio (Select Hindi in Player)"
+    "hindiNote": "Dedicated Hindi Dubbed Server (Auto Hindi Audio)"
   },
   {
     "id": "server_3_hindi",
     "name": "Server 3 🇮🇳",
-    "movieTemplate": "https://nontongo.win/embed/movie/{id}",
-    "tvTemplate": "https://nontongo.win/embed/tv/{id}/{s}/{e}",
+    "movieTemplate": "/player/hindi?id={id}&type=movie&res=1080",
+    "tvTemplate": "/player/hindi?id={id}&type=tv&s={s}&e={e}&res=1080",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "NonTongo Multi-Source (Select Hindi in Player)"
+    "hindiNote": "Dedicated Hindi Dubbed Server (Full HD 1080p)"
   },
   {
     "id": "server_4_english",
@@ -52,7 +52,8 @@ const DEFAULT_SERVERS = [
     "movieTemplate": "https://vidlink.pro/movie/{id}?autoplay=true&title=true",
     "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?autoplay=true&title=true",
     "type": "embed",
-    "lang": "en"
+    "lang": "en",
+    "hindiNote": "English Audio Server"
   },
   {
     "id": "server_5_english",
@@ -60,7 +61,8 @@ const DEFAULT_SERVERS = [
     "movieTemplate": "https://vidcore.org/embed/movie/{id}",
     "tvTemplate": "https://vidcore.org/embed/tv/{id}/{s}/{e}",
     "type": "embed",
-    "lang": "en"
+    "lang": "en",
+    "hindiNote": "English Audio Server"
   }
 ];
 
@@ -566,9 +568,9 @@ function loadActiveStreamServer() {
     const noticeText = fallbackNotice.querySelector('.notice-text');
     if (noticeText) {
       if (isHindi) {
-        noticeText.innerHTML = `<strong>🇮🇳 Hindi Audio Server:</strong> Streaming on <span class="notice-highlight">${server.name}</span>. Auto-selects Hindi audio when available. For English audio, switch to <strong>Server 4</strong> or <strong>Server 5</strong> below.`;
+        noticeText.innerHTML = `<strong>🇮🇳 Hindi Audio Server:</strong> Streaming on <span class="notice-highlight">${server.name}</span>. Playing in Hindi Dubbed audio. For English audio, switch to <strong>Server 4</strong> or <strong>Server 5</strong> below.`;
       } else {
-        noticeText.innerHTML = `<strong>🇬🇧 English Audio Server:</strong> Streaming on <span class="notice-highlight">${server.name}</span>. For Hindi Dubbed audio, switch to <strong>Server 1, 2, or 3</strong> below.`;
+        noticeText.innerHTML = `<strong>🇬🇧 English Audio Server:</strong> Streaming on <span class="notice-highlight">${server.name}</span>. Playing in English audio. For Hindi Dubbed audio, switch to <strong>Server 1, 2, or 3</strong> below.`;
       }
     }
   }

@@ -148,6 +148,7 @@
     const type = params.get('type') || 'movie';
     const season = params.get('s') || params.get('season') || '1';
     const episode = params.get('e') || params.get('episode') || '1';
+    const resParam = params.get('res') || '';
 
     const video = document.getElementById('video-player');
 
@@ -195,11 +196,15 @@
     async function init() {
       try {
         statusText.textContent = '🇮🇳 Fetching Hindi Dubbed Audio Stream...';
-        const res = await fetch(`/api/stream/hindi?tmdb=${encodeURIComponent(tmdbId)}&type=${type}&s=${season}&e=${episode}`);
+        const resQuery = resParam ? `&res=${encodeURIComponent(resParam)}` : '';
+        const res = await fetch(`/api/stream/hindi?tmdb=${encodeURIComponent(tmdbId)}&type=${type}&s=${season}&e=${episode}${resQuery}`);
         if (!res.ok) throw new Error('Failed to resolve Hindi audio');
         const data = await res.json();
 
         if (data.success && data.type === 'hls' && data.url) {
+          if (qualityBadge) {
+            qualityBadge.textContent = data.resolution === 3 || resParam === '1080' ? '1080p Full HD' : '720p HD';
+          }
           playHls(data.url);
         } else if (data.success && data.type === 'embed' && data.url) {
           loadIframe(data.url);

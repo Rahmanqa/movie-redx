@@ -647,9 +647,9 @@ app.get('/api/tmdb/tv/:id/season/:season_number', async (req, res) => {
 
 
 
-// Stream Route for Hindi Dubbed (Direct High-Speed CastleTV Hindi Stream + VidLink/Videasy Fallback)
+// Stream Route for Hindi Dubbed (Direct High-Speed CastleTV Hindi Stream + VidLink Fallback)
 app.get('/api/stream/hindi', async (req, res) => {
-  const { tmdb, id, type = 'movie', s = 1, e = 1 } = req.query;
+  const { tmdb, id, type = 'movie', s = 1, e = 1, res: reqRes } = req.query;
   const tmdbId = String(tmdb || id || '').trim() || '550';
   const seasonNum = parseInt(s, 10) || 1;
   const episodeNum = parseInt(e, 10) || 1;
@@ -685,7 +685,8 @@ app.get('/api/stream/hindi', async (req, res) => {
       year,
       type,
       season: seasonNum,
-      episode: episodeNum
+      episode: episodeNum,
+      resolution: reqRes || 2
     });
 
     if (hindiResult && hindiResult.streamUrl) {
@@ -697,6 +698,7 @@ app.get('/api/stream/hindi', async (req, res) => {
         rawUrl: hindiResult.streamUrl,
         title: hindiResult.title || title,
         language: hindiResult.language || 'Hindi',
+        resolution: hindiResult.resolution || 2,
         isHindi: Boolean(hindiResult.isHindi)
       });
     }
