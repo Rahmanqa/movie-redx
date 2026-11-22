@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>You Are Offline | MOVIE REDX</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <style>
+    .offline-container {
+      max-width: 600px;
+      margin: 80px auto;
+      padding: 40px 24px;
+      text-align: center;
+      background: #0f1626;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+    .offline-icon {
+      font-size: 3.5rem;
+      margin-bottom: 16px;
+    }
+    .offline-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .offline-desc {
+      color: #94a3b8;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .btn-retry {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #e50914, #ff1e27);
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.45);
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <a href="/" class="nav-brand" title="MOVIE REDX">
+        <span class="brand-icon-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z"/>
+          </svg>
+        </span>
+        <div class="brand-title"><span>MOVIE</span><span class="redx-tag">REDX</span></div>
+      </a>
+    </nav>
+  </header>
+
+  <main style="padding: 0 16px;">
+    <div class="offline-container">
+      <div class="offline-icon">📡</div>
+      <h1 class="offline-title">You're Currently Offline</h1>
+      <p class="offline-desc">
+        It looks like you lost your internet connection. MOVIE REDX requires an active network connection to fetch up-to-date movie details, ratings, and streaming links.
+      </p>
+      <button class="btn-retry" onclick="window.location.reload()">
+        ↻ Try Reconnecting
+      </button>
+    </div>
+  </main>
+</body>
+</html>

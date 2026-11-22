@@ -1,4 +1,5 @@
 const express = require('express');
+const compression = require('compression');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
@@ -7,6 +8,7 @@ const zlib = require('zlib');
 const { resolveHindiStream } = require('./lib/castletv');
 
 const app = express();
+app.use(compression());
 const PORT = process.env.PORT || 3000;
 const SITE_URL = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://movie-redx-1.onrender.com';
 
@@ -65,6 +67,13 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// 301 Redirects: /index.html -> / and *.html -> clean URLs
+app.get('/index.html', (req, res) => res.redirect(301, '/'));
+app.get(['/about.html', '/contact.html', '/privacy.html', '/terms.html', '/dmca.html'], (req, res) => {
+  res.redirect(301, req.path.replace(/\.html$/, ''));
+});
+
 // Universal Google Search Console HTML File Verification Handler
 app.get('/google:code.html', (req, res) => {
   const code = req.params.code;
@@ -107,6 +116,33 @@ app.get('/sitemap.xml', async (req, res) => {
     { url: '/privacy', priority: '0.4', changefreq: 'monthly' },
     { url: '/terms', priority: '0.4', changefreq: 'monthly' },
     { url: '/dmca', priority: '0.4', changefreq: 'monthly' },
+    // SEO Landing Pages
+    { url: '/hindi-dubbed-movies', priority: '0.95', changefreq: 'daily' },
+    { url: '/hindi-dubbed-south-movies', priority: '0.9', changefreq: 'daily' },
+    { url: '/hindi-dubbed-hollywood-movies', priority: '0.9', changefreq: 'daily' },
+    { url: '/new-ott-releases-this-week', priority: '0.95', changefreq: 'daily' },
+    { url: '/upcoming-movies-india', priority: '0.9', changefreq: 'daily' },
+    { url: '/top-rated-movies', priority: '0.9', changefreq: 'weekly' },
+    { url: '/best-hindi-dubbed-action-movies', priority: '0.85', changefreq: 'weekly' },
+    { url: '/best-hindi-dubbed-thriller-movies', priority: '0.85', changefreq: 'weekly' },
+    { url: '/best-hindi-dubbed-horror-movies', priority: '0.85', changefreq: 'weekly' },
+    { url: '/best-hindi-dubbed-comedy-movies', priority: '0.85', changefreq: 'weekly' },
+    { url: '/best-hindi-dubbed-sci-fi-movies', priority: '0.85', changefreq: 'weekly' },
+    { url: '/netflix-hindi-dubbed', priority: '0.9', changefreq: 'daily' },
+    { url: '/prime-video-hindi-dubbed', priority: '0.9', changefreq: 'daily' },
+    { url: '/jiohotstar-hindi-dubbed', priority: '0.9', changefreq: 'daily' },
+    // Year pages
+    { url: '/movies/2026', priority: '0.85', changefreq: 'daily' },
+    { url: '/movies/2025', priority: '0.8', changefreq: 'weekly' },
+    { url: '/movies/2024', priority: '0.75', changefreq: 'monthly' },
+    { url: '/movies/2023', priority: '0.7', changefreq: 'monthly' },
+    // Language pages
+    { url: '/language/hi', priority: '0.85', changefreq: 'weekly' },
+    { url: '/language/en', priority: '0.85', changefreq: 'weekly' },
+    { url: '/language/ta', priority: '0.8', changefreq: 'weekly' },
+    { url: '/language/te', priority: '0.8', changefreq: 'weekly' },
+    { url: '/language/ml', priority: '0.75', changefreq: 'weekly' },
+    { url: '/language/kn', priority: '0.75', changefreq: 'weekly' },
   ];
 
   let mediaUrls = [];
@@ -302,7 +338,7 @@ app.get('/', async (req, res) => {
   }
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '30d' }));
 app.use('/data', express.static(path.join(__dirname, 'data')));
 
 
@@ -981,10 +1017,10 @@ function truncate(str, len) {
   return str.length > len ? str.slice(0, len - 1) + '…' : str;
 }
 
-function sharedHead({ title, desc, canonical, ogImage, noindex = false, jsonld = '' }) {
+function sharedHead({ title, desc, canonical, ogImage, noindex = false, jsonld = '', preloadImage = '' }) {
   const ogImg = ogImage || `${SITE_URL}/apple-touch-icon.png`;
-  const cleanTitle = truncate(String(title || '').replace(/&amp;/g, '&').replace(/&/g, 'and'), 60);
-  const cleanDesc = truncate(String(desc || '').replace(/&amp;/g, '&'), 155);
+  const cleanTitle = truncate(String(title || '').replace(/&amp;/g, '&').replace(/&/g, 'and'), 68);
+  const cleanDesc = truncate(String(desc || '').replace(/&amp;/g, '&'), 160);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1009,10 +1045,24 @@ function sharedHead({ title, desc, canonical, ogImage, noindex = false, jsonld =
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#e50914">
   <meta name="google-site-verification" content="7rIJDeswNENvkS2VnEYMtSBJF-YZ_qXwIhR5pyKkX4Y">
+  ${preloadImage ? `<link rel="preload" as="image" href="${escHtml(preloadImage)}" fetchpriority="high">` : ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=2.2">
+  <!-- Google Analytics 4 (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MOVIE_REDX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MOVIE_REDX');
+    window.trackRedxEvent = function(eventName, eventParams) {
+      if (typeof gtag === 'function') {
+        gtag('event', eventName, eventParams);
+      }
+    };
+  </script>
   ${jsonld}
 </head>
 <body>`;
@@ -1032,9 +1082,10 @@ function sharedNav() {
     <div class="nav-links">
       <a href="/" class="nav-link-item">Home</a>
       <a href="/movies" class="nav-link-item">Movies</a>
-      <a href="/hindi-dubbed" class="nav-link-item">Hindi Dubbed</a>
+      <a href="/hindi-dubbed-movies" class="nav-link-item">Hindi Dubbed</a>
+      <a href="/new-ott-releases-this-week" class="nav-link-item">OTT Releases</a>
       <a href="/tv" class="nav-link-item">TV Series</a>
-      <a href="/top-rated" class="nav-link-item">Top Rated</a>
+      <a href="/top-rated-movies" class="nav-link-item">Top Rated</a>
     </div>
   </nav>
 </header>`;
@@ -1045,33 +1096,43 @@ function sharedFooter() {
   <div class="footer-inner">
     <div class="footer-brand">
       <h3>🎬 MOVIE <span style="color:#e50914;">REDX</span></h3>
-      <p>A cinema and television entertainment guide. Explore cast, trailers, ratings, and where to watch.</p>
-      
+      <p>A cinema and television entertainment guide. Explore cast credits, trailers, ratings, and where to watch movies in India.</p>
+      <div style="margin-top:16px;display:flex;align-items:center;gap:10px;">
+        <svg width="42" height="18" viewBox="0 0 185 70" fill="none" style="vertical-align:middle;">
+          <rect width="185" height="70" rx="12" fill="#0d253f"/>
+          <text x="18" y="46" fill="#01b4e4" font-family="Inter,sans-serif" font-weight="900" font-size="28">TMDB</text>
+        </svg>
+        <span style="font-size:11px;color:#94a3b8;line-height:1.4;">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      </div>
     </div>
     <div class="footer-col">
-      <h4>Browse</h4>
+      <h4>Hindi Collections</h4>
+      <ul>
+        <li><a href="/hindi-dubbed-movies">Hindi Dubbed Movies</a></li>
+        <li><a href="/hindi-dubbed-south-movies">South Hindi Dubbed</a></li>
+        <li><a href="/hindi-dubbed-hollywood-movies">Hollywood Hindi Dubbed</a></li>
+        <li><a href="/netflix-hindi-dubbed">Netflix Hindi Dubbed</a></li>
+        <li><a href="/prime-video-hindi-dubbed">Prime Video Hindi</a></li>
+        <li><a href="/jiohotstar-hindi-dubbed">JioHotstar Hindi</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Special Hubs</h4>
+      <ul>
+        <li><a href="/new-ott-releases-this-week">New OTT Releases</a></li>
+        <li><a href="/upcoming-movies-india">Upcoming in India</a></li>
+        <li><a href="/top-rated-movies">Top Rated Movies</a></li>
+        <li><a href="/best-hindi-dubbed-action-movies">Action Hindi Dubbed</a></li>
+        <li><a href="/best-hindi-dubbed-thriller-movies">Thriller Hindi Dubbed</a></li>
+        <li><a href="/best-hindi-dubbed-horror-movies">Horror Hindi Dubbed</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Browse & Legal</h4>
       <ul>
         <li><a href="/movies">All Movies</a></li>
-        <li><a href="/hindi-dubbed">Hindi Cinema</a></li>
         <li><a href="/tv">TV Shows</a></li>
-        <li><a href="/top-rated">Top Rated</a></li>
-        <li><a href="/upcoming">Upcoming</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Genres</h4>
-      <ul>
-        <li><a href="/genre/action">Action</a></li>
-        <li><a href="/genre/comedy">Comedy</a></li>
-        <li><a href="/genre/drama">Drama</a></li>
-        <li><a href="/genre/horror">Horror</a></li>
-        <li><a href="/genre/science-fiction">Sci-Fi</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Company</h4>
-      <ul>
-        <li><a href="/about">About</a></li>
+        <li><a href="/about">About Us</a></li>
         <li><a href="/contact">Contact</a></li>
         <li><a href="/privacy">Privacy Policy</a></li>
         <li><a href="/terms">Terms of Service</a></li>
@@ -1081,13 +1142,41 @@ function sharedFooter() {
   </div>
   <div class="footer-bottom">
     <p class="site-disclaimer" style="font-size:12px;color:#9aa0a6;text-align:center;margin:12px 0;">
-  MOVIE REDX uses third-party resources for movie information, images and trailers; all content belongs to its respective owners.<br>
-  We do not host or store any video files on our servers. For any copyright concern, please contact us via our <a href="/dmca.html">DMCA page</a>.
-</p>
+      MOVIE REDX uses third-party resources for movie information, images and trailers; all content belongs to its respective owners.<br>
+      Streaming availability data provided by JustWatch.<br>
+      We do not host or store any video files on our servers. For any copyright concern, please contact us via our <a href="/dmca">DMCA page</a>.
+    </p>
     <div>&copy; 2026 MOVIE REDX. Entertainment &amp; Cinema Discovery Guide.</div>
     <div><a href="/about" style="color:#64748b">About</a> &bull; <a href="/privacy" style="color:#64748b">Privacy</a> &bull; <a href="/terms" style="color:#64748b">Terms</a> &bull; <a href="/sitemap.xml" style="color:#64748b">Sitemap</a></div>
   </div>
 </footer>
+<script>
+function handleOttAlertSubmit(e) {
+  e.preventDefault();
+  const input = document.getElementById('ott-email-input');
+  const msg = document.getElementById('ott-alert-msg');
+  if (!input || !msg) return;
+  fetch('/api/newsletter/subscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: input.value })
+  }).then(r => r.json()).then(data => {
+    msg.style.display = 'block';
+    if (data.success) {
+      msg.style.color = '#10b981';
+      msg.textContent = '✓ Subscribed! You will get alerts when new Hindi dubbed movies arrive on OTT.';
+      input.value = '';
+    } else {
+      msg.style.color = '#ef4444';
+      msg.textContent = data.error || 'Subscription failed. Please check your email.';
+    }
+  }).catch(() => {
+    msg.style.display = 'block';
+    msg.style.color = '#ef4444';
+    msg.textContent = 'Network error. Please try again later.';
+  });
+}
+</script>
 <script src="/js/app.js" defer></script>
 </body></html>`;
 }
@@ -1097,14 +1186,14 @@ function posterCard(item, mediaType) {
   const isTv = mediaType === 'tv' || (!mediaType && !item.title);
   const slug = slugify(item.title || item.name);
   const url = `/${isTv ? 'tv' : 'movie'}/${item.id}-${slug}`;
-  const posterSrc = item.poster_path
-    ? `https://image.tmdb.org/t/p/w342${item.poster_path}`
-    : '/icon-192.png';
+  const posterPath = item.poster_path;
+  const posterSrc = posterPath ? `https://image.tmdb.org/t/p/w342${posterPath}` : '/icon-192.png';
+  const srcSet = posterPath ? `srcset="https://image.tmdb.org/t/p/w185${posterPath} 185w, https://image.tmdb.org/t/p/w342${posterPath} 342w, https://image.tmdb.org/t/p/w500${posterPath} 500w" sizes="(max-width: 600px) 160px, 200px"` : '';
   const year = (item.release_date || item.first_air_date || '').split('-')[0] || '';
   const rating = (item.vote_average || 0).toFixed(1);
   return `<a href="${url}" class="movie-card" style="display:flex;flex-direction:column;text-decoration:none;" title="${title}">
     <div class="card-poster-wrap" style="position:relative;">
-      <img src="${escHtml(posterSrc)}" alt="${title} ${escHtml(year)} poster" class="card-poster-img" loading="lazy" width="200" height="300">
+      <img src="${escHtml(posterSrc)}" ${srcSet} alt="${title} ${escHtml(year)} poster" class="card-poster-img" loading="lazy" decoding="async" width="200" height="300">
       <span class="card-rating-badge">★ ${rating}</span>
       <span class="card-type-badge">${isTv ? 'TV' : 'HD'}</span>
     </div>
@@ -1162,11 +1251,12 @@ app.get('/movie/:idSlug', async (req, res) => {
   const langHint = req.query.lang === 'hi' ? 'Hindi Dubbed' : '';
 
   try {
-    const [details, credits, videos, similar, providers] = await Promise.all([
+    const [details, credits, videos, similar, recommendations, providers] = await Promise.all([
       fetchTmdb(`/movie/${tmdbId}`),
       fetchTmdb(`/movie/${tmdbId}/credits`).catch(() => ({ cast: [], crew: [] })),
       fetchTmdb(`/movie/${tmdbId}/videos`).catch(() => ({ results: [] })),
       fetchTmdb(`/movie/${tmdbId}/similar`).catch(() => ({ results: [] })),
+      fetchTmdb(`/movie/${tmdbId}/recommendations`).catch(() => ({ results: [] })),
       fetchTmdb(`/movie/${tmdbId}/watch/providers`).catch(() => ({ results: {} }))
     ]);
 
@@ -1184,18 +1274,69 @@ app.get('/movie/:idSlug', async (req, res) => {
     const rating = (details.vote_average || 0).toFixed(1);
     const runtime = details.runtime ? `${Math.floor(details.runtime / 60)}h ${details.runtime % 60}m` : '';
     const genres = (details.genres || []);
+    const genreNames = genres.map(g => g.name).join(', ');
     const director = (credits.crew || []).find(c => c.job === 'Director');
     const cast = (credits.cast || []).slice(0, 10);
+    const starNames = cast.slice(0, 3).map(c => c.name).join(', ');
     const trailer = (videos.results || []).find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
     const similarItems = (similar.results || []).slice(0, 6);
+    const recItems = (recommendations.results || []).slice(0, 6);
     const providerIN = (providers.results || {}).IN || {};
-    const providerUS = (providers.results || {}).US || {};
-    const watchProviders = [...(providerIN.flatrate || []), ...(providerUS.flatrate || [])];
-    const providerLink = providerIN.link || providerUS.link || null;
-    const noindex = !overview;
+    const watchProvidersIN = [...(providerIN.flatrate || []), ...(providerIN.rent || []), ...(providerIN.buy || [])];
+    const uniqueProvidersIN = Array.from(new Map(watchProvidersIN.map(p => [p.provider_id, p])).values());
+    const providerLink = providerIN.link || null;
+    const isHindiOriginal = details.original_language === 'hi';
+    const isHindiDubbedPossible = isHindiOriginal || ['en', 'te', 'ta', 'ml', 'kn', 'ko', 'ja'].includes(details.original_language);
 
-    const pageTitle = truncate(`${title}${year ? ' (' + year + ')' : ''} — Cast, Trailer & Where to Watch | MOVIE REDX`, 60);
-    const metaDesc = truncate(overview || `Explore cast, trailers, and streaming info for ${title}${year ? ' (' + year + ')' : ''} on MOVIE REDX.`, 155);
+    // Exact Title Pattern: "{Title} ({Year}) – Cast, Trailer, Where to Watch in India | MOVIE REDX"
+    const pageTitle = `${title}${year ? ' (' + year + ')' : ''} – Cast, Trailer, Where to Watch in India | MOVIE REDX`;
+
+    // Unique Meta Description (150-160 chars)
+    let metaDesc = `${title}${year ? ' (' + year + ')' : ''}: ${genreNames || 'Cinema'} film`;
+    if (director) metaDesc += `, directed by ${director.name}`;
+    if (starNames) metaDesc += `, starring ${starNames}`;
+    metaDesc += isHindiDubbedPossible ? '. Available with Hindi dubbed options in India.' : '. Find where to watch in India on MOVIE REDX.';
+    metaDesc = truncate(metaDesc, 160);
+
+    // FAQ Generation
+    const providerNamesList = uniqueProvidersIN.map(p => p.provider_name).join(', ');
+    const faqHindiAnswer = isHindiOriginal
+      ? `Yes, ${title} is an original Hindi language movie.`
+      : `Yes, ${title} is widely distributed with Hindi dubbed audio and Hindi subtitles across popular OTT platforms and digital stores in India.`;
+    const faqWatchAnswer = providerNamesList
+      ? `You can watch ${title} in India on ${providerNamesList} (subject to active subscriptions or digital rent/purchase).`
+      : `Streaming availability for ${title} in India is regularly updated. Check leading services like Netflix, Amazon Prime Video, Disney+ Hotstar, or YouTube Movies.`;
+    const faqCastAnswer = starNames
+      ? `${title} stars ${starNames}${director ? ` and is directed by ${director.name}` : ''}.`
+      : `The film features an ensemble cast directed by ${director ? director.name : 'acclaimed filmmakers'}.`;
+    const faqReleaseAnswer = `${title} was officially released ${details.release_date || (year ? 'in ' + year : 'recently')}${runtime ? ` with an official runtime of ${runtime}` : ''}.`;
+
+    const faqJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      'mainEntity': [
+        {
+          '@type': 'Question',
+          'name': `Is ${title} available in Hindi?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqHindiAnswer }
+        },
+        {
+          '@type': 'Question',
+          'name': `Where can I watch ${title} in India?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqWatchAnswer }
+        },
+        {
+          '@type': 'Question',
+          'name': `Who stars in ${title}?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqCastAnswer }
+        },
+        {
+          '@type': 'Question',
+          'name': `What is the release date of ${title}?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqReleaseAnswer }
+        }
+      ]
+    };
 
     const movieJsonLd = {
       '@context': 'https://schema.org',
@@ -1208,7 +1349,7 @@ app.get('/movie/:idSlug', async (req, res) => {
       genre: genres.map(g => g.name),
       director: director ? { '@type': 'Person', name: director.name } : undefined,
       actor: cast.slice(0, 5).map(c => ({ '@type': 'Person', name: c.name })),
-      aggregateRating: details.vote_count > 20 ? {
+      aggregateRating: details.vote_count > 10 ? {
         '@type': 'AggregateRating',
         ratingValue: rating,
         ratingCount: details.vote_count,
@@ -1234,15 +1375,18 @@ app.get('/movie/:idSlug', async (req, res) => {
       desc: metaDesc,
       canonical,
       ogImage: backdropUrl || posterUrl,
-      noindex,
-      jsonld: `<script type="application/ld+json">${JSON.stringify(movieJsonLd)}</script>${breadcrumb}`
+      preloadImage: posterUrl,
+      noindex: !overview,
+      jsonld: `<script type="application/ld+json">${JSON.stringify(movieJsonLd)}</script>` +
+              `<script type="application/ld+json">${JSON.stringify(faqJsonLd)}</script>` +
+              breadcrumb
     });
-        html += sharedNav();
+    html += sharedNav();
     html += `
 <main itemscope itemtype="https://schema.org/Movie">
   <div class="detail-hero-box">
     <div class="detail-poster-wrap">
-      ${posterUrl ? `<img src="${escHtml(posterUrl)}" alt="${escHtml(title)} movie poster" width="240" height="360" class="detail-poster" itemprop="image" loading="eager">` : '<div style="width:240px;height:360px;background:#1a2744;border-radius:16px;"></div>'}
+      ${posterUrl ? `<img src="${escHtml(posterUrl)}" alt="${escHtml(title)} movie poster" width="240" height="360" class="detail-poster" itemprop="image" fetchpriority="high">` : '<div style="width:240px;height:360px;background:#1a2744;border-radius:16px;"></div>'}
     </div>
     <div class="detail-info-wrap">
       <h1 class="detail-title" itemprop="name">${escHtml(title)}${year ? ` <span class="detail-year">(${escHtml(year)})</span>` : ''}</h1>
@@ -1251,22 +1395,46 @@ app.get('/movie/:idSlug', async (req, res) => {
         <span class="badge-item badge-rating">★ ${escHtml(rating)}</span>
         ${runtime ? `<span class="badge-item">${escHtml(runtime)}</span>` : ''}
         ${year ? `<span class="badge-item">${escHtml(year)}</span>` : ''}
-        ${langHint ? `<span class="badge-item badge-lang">${escHtml(langHint)}</span>` : ''}
+        <span class="badge-item badge-lang">${isHindiOriginal ? 'Hindi' : 'Hindi Dubbed Available'}</span>
       </div>
       ${genres.length ? `<div class="detail-genres">${genres.map(g => `<a href="/genre/${slugify(g.name)}" class="genre-pill">${escHtml(g.name)}</a>`).join('')}</div>` : ''}
       <div class="detail-cta-wrap">
-        <a href="/watch.html?tmdb=${tmdbId}${langHint ? '&lang=hi' : ''}" class="btn-play-hero btn-watch-now-cta">
+        <a href="/watch.html?tmdb=${tmdbId}${langHint ? '&lang=hi' : ''}" class="btn-play-hero btn-watch-now-cta" onclick="if(window.trackRedxEvent) window.trackRedxEvent('watch_now_click', { movie: '${escHtml(title)}' });">
           ▶ Watch Now
         </a>
       </div>
       ${director ? `<p class="detail-director"><strong>Director:</strong> <span itemprop="director" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escHtml(director.name)}</span></span></p>` : ''}
       ${overview ? `<p class="detail-synopsis" itemprop="description">${escHtml(overview)}</p>` : ''}
+
+      <!-- SOCIAL SHARE BAR -->
+      <div class="detail-share-bar" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <span style="color:#94a3b8;font-size:0.85rem;font-weight:600;">Share:</span>
+        <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(title + ' - Where to Watch & Trailer: ' + canonical)}" target="_blank" rel="noopener nofollow" class="share-pill share-wa" title="Share on WhatsApp">💬 WhatsApp</a>
+        <a href="https://t.me/share/url?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent(title + ' on MOVIE REDX')}" target="_blank" rel="noopener nofollow" class="share-pill share-tg" title="Share on Telegram">✈ Telegram</a>
+        <a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent('Check out ' + title + ' on MOVIE REDX:')}" target="_blank" rel="noopener nofollow" class="share-pill share-x" title="Share on X">𝕏 Share</a>
+        <button type="button" class="share-pill share-copy" onclick="navigator.clipboard.writeText('${canonical}').then(() => alert('Link copied to clipboard!'))" title="Copy Link">🔗 Copy Link</button>
+      </div>
     </div>
   </div>
 
+  <!-- WHERE TO WATCH IN INDIA -->
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Where to Watch in India">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:12px;">Where to Watch in India</h2>
+    ${uniqueProvidersIN.length ? `
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      ${uniqueProvidersIN.map(p => `
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;">
+        ${p.logo_path ? `<img src="https://image.tmdb.org/t/p/original${p.logo_path}" alt="${escHtml(p.provider_name)} logo" width="36" height="36" loading="lazy" style="border-radius:8px;">` : ''}
+        <span style="color:#fff;font-weight:600;">${escHtml(p.provider_name)}</span>
+      </div>`).join('')}
+    </div>` : `<p style="color:#94a3b8;font-size:0.95rem;">Streaming availability for India is regularly refreshed. Check back shortly or explore digital rental options.</p>`}
+    <p style="font-size:0.75rem;color:#64748b;margin-top:10px;">Streaming availability data by JustWatch</p>
+    ${providerLink ? `<p style="margin-top:8px;"><a href="${escHtml(providerLink)}" target="_blank" rel="nofollow noopener" style="color:#00d2ff;font-size:0.85rem;">View official JustWatch listing →</a></p>` : ''}
+  </section>
+
   ${cast.length ? `
-  <section style="margin-bottom:36px;" aria-label="Cast">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">Top Cast</h2>
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Cast">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Top Cast</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;">
       ${cast.map(person => `
       <div style="text-align:center;" itemprop="actor" itemscope itemtype="https://schema.org/Person">
@@ -1278,31 +1446,76 @@ app.get('/movie/:idSlug', async (req, res) => {
   </section>` : ''}
 
   ${trailer ? `
-  <section style="margin-bottom:36px;" aria-label="Official Trailer">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">Official Trailer</h2>
-    <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;">
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Official Trailer">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Official Trailer</h2>
+    <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;max-width:960px;">
       <iframe src="https://www.youtube-nocookie.com/embed/${escHtml(trailer.key)}?rel=0&modestbranding=1" title="${escHtml(title)} — Official Trailer" loading="lazy" allowfullscreen style="width:100%;height:100%;border:none;" allow="encrypted-media"></iframe>
     </div>
   </section>` : ''}
 
-  ${watchProviders.length ? `
-  <section style="margin-bottom:36px;" aria-label="Where to Watch">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">Where to Watch</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;">
-      ${watchProviders.map(p => `
-      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;">
-        ${p.logo_path ? `<img src="https://image.tmdb.org/t/p/original${p.logo_path}" alt="${escHtml(p.provider_name)} logo" width="36" height="36" loading="lazy" style="border-radius:8px;">` : ''}
-        <span style="color:#fff;font-weight:600;">${escHtml(p.provider_name)}</span>
-      </div>`).join('')}
+  <!-- FAQ SECTION -->
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Frequently Asked Questions">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Frequently Asked Questions</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;" open>
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Is ${escHtml(title)} available in Hindi?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqHindiAnswer)}</p>
+      </details>
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Where can I watch ${escHtml(title)} in India?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqWatchAnswer)}</p>
+      </details>
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Who stars in ${escHtml(title)}?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqCastAnswer)}</p>
+      </details>
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">What is the release date and runtime of ${escHtml(title)}?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqReleaseAnswer)}</p>
+      </details>
     </div>
-    ${providerLink ? `<p style="margin-top:12px;"><a href="${escHtml(providerLink)}" target="_blank" rel="nofollow noopener" style="color:#00d2ff;">View all providers →</a></p>` : ''}
+  </section>
+
+  <!-- INTERNAL LINKING EXPLORE SECTION -->
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Explore Related Categories">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:14px;">Explore Related Cinema</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      ${genres.map(g => `<a href="/genre/${slugify(g.name)}" class="genre-pill" style="padding:6px 16px;">Best ${escHtml(g.name)} Movies</a>`).join('')}
+      ${year ? `<a href="/movies/${year}" class="genre-pill" style="padding:6px 16px;">Movies Released in ${year}</a>` : ''}
+      <a href="/hindi-dubbed-movies" class="genre-pill" style="padding:6px 16px;">Hindi Dubbed Movies</a>
+      <a href="/hindi-dubbed-south-movies" class="genre-pill" style="padding:6px 16px;">South Indian Hindi Dubbed</a>
+      <a href="/hindi-dubbed-hollywood-movies" class="genre-pill" style="padding:6px 16px;">Hollywood Hindi Dubbed</a>
+      <a href="/new-ott-releases-this-week" class="genre-pill" style="padding:6px 16px;">New OTT Releases</a>
+    </div>
+  </section>
+
+  ${recItems.length ? `
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Recommended For You">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Recommended For You</h2>
+    <div class="movies-grid">${recItems.map(m => posterCard(m, 'movie')).join('')}</div>
   </section>` : ''}
 
   ${similarItems.length ? `
-  <section style="margin-bottom:36px;" aria-label="More Like This">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">More Like This</h2>
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="More Like This">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">More Like This</h2>
     <div class="movies-grid">${similarItems.map(m => posterCard(m, 'movie')).join('')}</div>
   </section>` : ''}
+
+  <!-- OTT ALERT NEWSLETTER CARD -->
+  <section style="margin:0 auto 40px;max-width:1200px;padding:0 20px;">
+    <div style="background:linear-gradient(135deg,rgba(229,9,20,0.12),rgba(0,210,255,0.08));border:1px solid rgba(229,9,20,0.25);border-radius:16px;padding:26px 20px;text-align:center;">
+      <h3 style="color:#fff;font-size:1.2rem;font-weight:800;margin-bottom:6px;">🔔 Get OTT Release Alerts</h3>
+      <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:14px;max-width:540px;margin-left:auto;margin-right:auto;">
+        Get notified by email when new Hindi dubbed and blockbuster movies release on OTT platforms in India.
+      </p>
+      <form id="ott-alert-form" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:440px;margin:0 auto;" onsubmit="handleOttAlertSubmit(event)">
+        <input type="email" id="ott-email-input" placeholder="Enter your email address" required style="flex:1;min-width:220px;padding:10px 16px;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.2);border-radius:50px;color:#fff;font-size:0.9rem;outline:none;">
+        <button type="submit" style="padding:10px 22px;border-radius:50px;background:linear-gradient(135deg,#e50914,#ff1e27);color:#fff;border:none;font-weight:700;font-size:0.9rem;cursor:pointer;">Subscribe</button>
+      </form>
+      <p id="ott-alert-msg" style="display:none;font-size:0.85rem;margin-top:10px;"></p>
+      <p style="font-size:0.72rem;color:#64748b;margin-top:8px;">No spam. Unsubscribe anytime. See our <a href="/privacy" style="color:#94a3b8;">Privacy Policy</a>.</p>
+    </div>
+  </section>
 </main>`;
     html += sharedFooter();
 
@@ -1320,14 +1533,14 @@ app.get('/tv/:idSlug', async (req, res) => {
   const match = req.params.idSlug.match(/^(\d+)/);
   if (!match) return res.redirect(301, '/tv');
   const tmdbId = match[1];
-  const langHint = req.query.lang === 'hi' ? 'Hindi Dubbed' : '';
 
   try {
-    const [details, credits, videos, similar, providers] = await Promise.all([
+    const [details, credits, videos, similar, recommendations, providers] = await Promise.all([
       fetchTmdb(`/tv/${tmdbId}`),
       fetchTmdb(`/tv/${tmdbId}/credits`).catch(() => ({ cast: [], crew: [] })),
       fetchTmdb(`/tv/${tmdbId}/videos`).catch(() => ({ results: [] })),
       fetchTmdb(`/tv/${tmdbId}/similar`).catch(() => ({ results: [] })),
+      fetchTmdb(`/tv/${tmdbId}/recommendations`).catch(() => ({ results: [] })),
       fetchTmdb(`/tv/${tmdbId}/watch/providers`).catch(() => ({ results: {} }))
     ]);
 
@@ -1343,33 +1556,82 @@ app.get('/tv/:idSlug', async (req, res) => {
     const backdropUrl = details.backdrop_path ? `https://image.tmdb.org/t/p/w1280${details.backdrop_path}` : null;
     const overview = details.overview || '';
     const rating = (details.vote_average || 0).toFixed(1);
+    const seasonsCount = details.number_of_seasons || 1;
+    const episodesCount = details.number_of_episodes || 0;
     const genres = (details.genres || []);
-    const creators = (details.created_by || []);
+    const genreNames = genres.map(g => g.name).join(', ');
     const cast = (credits.cast || []).slice(0, 10);
+    const starNames = cast.slice(0, 3).map(c => c.name).join(', ');
     const trailer = (videos.results || []).find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'));
     const similarItems = (similar.results || []).slice(0, 6);
+    const recItems = (recommendations.results || []).slice(0, 6);
     const providerIN = (providers.results || {}).IN || {};
-    const providerUS = (providers.results || {}).US || {};
-    const watchProviders = [...(providerIN.flatrate || []), ...(providerUS.flatrate || [])];
-    const providerLink = providerIN.link || providerUS.link || null;
-    const noindex = !overview;
-    const seasons = details.number_of_seasons;
+    const watchProvidersIN = [...(providerIN.flatrate || []), ...(providerIN.rent || []), ...(providerIN.buy || [])];
+    const uniqueProvidersIN = Array.from(new Map(watchProvidersIN.map(p => [p.provider_id, p])).values());
+    const providerLink = providerIN.link || null;
+    const isHindiOriginal = details.original_language === 'hi';
 
-    const pageTitle = truncate(`${title}${year ? ' (' + year + ')' : ''} — Episodes, Cast & Where to Watch | MOVIE REDX`, 60);
-    const metaDesc = truncate(overview || `Watch ${title}${year ? ' (' + year + ')' : ''} — streaming info, cast, and episodes on MOVIE REDX.`, 155);
+    // Exact Title Pattern: "{Title} ({Year}) – Cast, Trailer, Where to Watch in India | MOVIE REDX"
+    const pageTitle = `${title}${year ? ' (' + year + ')' : ''} – Cast, Trailer, Where to Watch in India | MOVIE REDX`;
+
+    // Unique Meta Description (150-160 chars)
+    let metaDesc = `${title}${year ? ' (' + year + ')' : ''}: ${genreNames || 'TV Series'} with ${seasonsCount} season${seasonsCount > 1 ? 's' : ''}`;
+    if (starNames) metaDesc += `, starring ${starNames}`;
+    metaDesc += '. Check trailers, episodes, and where to stream in India on MOVIE REDX.';
+    metaDesc = truncate(metaDesc, 160);
+
+    // FAQ Generation
+    const providerNamesList = uniqueProvidersIN.map(p => p.provider_name).join(', ');
+    const faqHindiAnswer = isHindiOriginal
+      ? `Yes, ${title} is an original Hindi web series.`
+      : `Yes, ${title} is available with Hindi dubbed audio or Hindi subtitles on major Indian streaming services.`;
+    const faqWatchAnswer = providerNamesList
+      ? `You can stream ${title} in India on ${providerNamesList}.`
+      : `Streaming rights in India are active across platforms like Netflix, Prime Video, JioCinema, and Disney+ Hotstar.`;
+    const faqCastAnswer = starNames
+      ? `${title} stars ${starNames}.`
+      : `The series features a stellar ensemble cast.`;
+    const faqReleaseAnswer = `${title} first aired ${details.first_air_date || (year ? 'in ' + year : 'recently')} with ${seasonsCount} season${seasonsCount > 1 ? 's' : ''} and ${episodesCount} episodes.`;
+
+    const faqJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      'mainEntity': [
+        {
+          '@type': 'Question',
+          'name': `Is ${title} available in Hindi?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqHindiAnswer }
+        },
+        {
+          '@type': 'Question',
+          'name': `Where can I watch ${title} in India?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqWatchAnswer }
+        },
+        {
+          '@type': 'Question',
+          'name': `Who stars in ${title}?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqCastAnswer }
+        },
+        {
+          '@type': 'Question',
+          'name': `What is the release date and seasons count of ${title}?`,
+          'acceptedAnswer': { '@type': 'Answer', 'text': faqReleaseAnswer }
+        }
+      ]
+    };
 
     const tvJsonLd = {
       '@context': 'https://schema.org',
       '@type': 'TVSeries',
       name: title,
       url: canonical,
-      datePublished: details.first_air_date || undefined,
+      startDate: details.first_air_date || undefined,
       description: overview || undefined,
       image: posterUrl || undefined,
       genre: genres.map(g => g.name),
-      creator: creators.map(c => ({ '@type': 'Person', name: c.name })),
       actor: cast.slice(0, 5).map(c => ({ '@type': 'Person', name: c.name })),
-      numberOfSeasons: seasons || undefined,
+      numberOfSeasons: seasonsCount,
+      numberOfEpisodes: episodesCount,
       aggregateRating: details.vote_count > 10 ? {
         '@type': 'AggregateRating',
         ratingValue: rating,
@@ -1390,37 +1652,66 @@ app.get('/tv/:idSlug', async (req, res) => {
       desc: metaDesc,
       canonical,
       ogImage: backdropUrl || posterUrl,
-      noindex,
-      jsonld: `<script type="application/ld+json">${JSON.stringify(tvJsonLd)}</script>${breadcrumb}`
+      preloadImage: posterUrl,
+      noindex: !overview,
+      jsonld: `<script type="application/ld+json">${JSON.stringify(tvJsonLd)}</script>` +
+              `<script type="application/ld+json">${JSON.stringify(faqJsonLd)}</script>` +
+              breadcrumb
     });
     html += sharedNav();
     html += `
 <main itemscope itemtype="https://schema.org/TVSeries">
   <div class="detail-hero-box">
     <div class="detail-poster-wrap">
-      ${posterUrl ? `<img src="${escHtml(posterUrl)}" alt="${escHtml(title)} TV series poster" width="240" height="360" class="detail-poster" itemprop="image" loading="eager">` : '<div style="width:240px;height:360px;background:#1a2744;border-radius:16px;"></div>'}
+      ${posterUrl ? `<img src="${escHtml(posterUrl)}" alt="${escHtml(title)} poster" width="240" height="360" class="detail-poster" itemprop="image" fetchpriority="high">` : '<div style="width:240px;height:360px;background:#1a2744;border-radius:16px;"></div>'}
     </div>
     <div class="detail-info-wrap">
       <h1 class="detail-title" itemprop="name">${escHtml(title)}${year ? ` <span class="detail-year">(${escHtml(year)})</span>` : ''}</h1>
+      ${details.tagline ? `<p class="detail-tagline">"${escHtml(details.tagline)}"</p>` : ''}
       <div class="detail-badges">
         <span class="badge-item badge-rating">★ ${escHtml(rating)}</span>
-        ${seasons ? `<span class="badge-item">${escHtml(String(seasons))} Season${seasons > 1 ? 's' : ''}</span>` : ''}
-        ${langHint ? `<span class="badge-item badge-lang">${escHtml(langHint)}</span>` : ''}
+        <span class="badge-item">${seasonsCount} Season${seasonsCount > 1 ? 's' : ''}</span>
+        ${episodesCount ? `<span class="badge-item">${episodesCount} Episodes</span>` : ''}
+        ${year ? `<span class="badge-item">${escHtml(year)}</span>` : ''}
+        <span class="badge-item badge-lang">${isHindiOriginal ? 'Hindi' : 'Hindi Dubbed Available'}</span>
       </div>
       ${genres.length ? `<div class="detail-genres">${genres.map(g => `<a href="/genre/${slugify(g.name)}" class="genre-pill">${escHtml(g.name)}</a>`).join('')}</div>` : ''}
       <div class="detail-cta-wrap">
-        <a href="/watch.html?tmdb=${tmdbId}&type=tv${langHint ? '&lang=hi' : ''}" class="btn-play-hero btn-watch-now-cta">
-          ▶ Watch Now
+        <a href="/watch.html?tmdb=${tmdbId}&type=tv" class="btn-play-hero btn-watch-now-cta" onclick="if(window.trackRedxEvent) window.trackRedxEvent('watch_now_click', { series: '${escHtml(title)}' });">
+          ▶ Watch Episodes
         </a>
       </div>
-      ${creators.length ? `<p class="detail-director"><strong>Created by:</strong> ${creators.map(c => escHtml(c.name)).join(', ')}</p>` : ''}
       ${overview ? `<p class="detail-synopsis" itemprop="description">${escHtml(overview)}</p>` : ''}
+
+      <!-- SOCIAL SHARE BAR -->
+      <div class="detail-share-bar" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <span style="color:#94a3b8;font-size:0.85rem;font-weight:600;">Share:</span>
+        <a href="https://api.whatsapp.com/send?text=${encodeURIComponent(title + ' - Where to Watch Series: ' + canonical)}" target="_blank" rel="noopener nofollow" class="share-pill share-wa" title="Share on WhatsApp">💬 WhatsApp</a>
+        <a href="https://t.me/share/url?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent(title + ' on MOVIE REDX')}" target="_blank" rel="noopener nofollow" class="share-pill share-tg" title="Share on Telegram">✈ Telegram</a>
+        <a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(canonical)}&text=${encodeURIComponent('Check out ' + title + ' on MOVIE REDX:')}" target="_blank" rel="noopener nofollow" class="share-pill share-x" title="Share on X">𝕏 Share</a>
+        <button type="button" class="share-pill share-copy" onclick="navigator.clipboard.writeText('${canonical}').then(() => alert('Link copied to clipboard!'))" title="Copy Link">🔗 Copy Link</button>
+      </div>
     </div>
   </div>
 
+  <!-- WHERE TO WATCH IN INDIA -->
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Where to Watch in India">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:12px;">Where to Watch in India</h2>
+    ${uniqueProvidersIN.length ? `
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+      ${uniqueProvidersIN.map(p => `
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;">
+        ${p.logo_path ? `<img src="https://image.tmdb.org/t/p/original${p.logo_path}" alt="${escHtml(p.provider_name)} logo" width="36" height="36" loading="lazy" style="border-radius:8px;">` : ''}
+        <span style="color:#fff;font-weight:600;">${escHtml(p.provider_name)}</span>
+      </div>`).join('')}
+    </div>` : `<p style="color:#94a3b8;font-size:0.95rem;">Streaming availability for India is regularly updated. Check popular platforms like JioHotstar, Prime Video, or Netflix.</p>`}
+    <p style="font-size:0.75rem;color:#64748b;margin-top:10px;">Streaming availability data by JustWatch</p>
+    ${providerLink ? `<p style="margin-top:8px;"><a href="${escHtml(providerLink)}" target="_blank" rel="nofollow noopener" style="color:#00d2ff;font-size:0.85rem;">View official JustWatch listing →</a></p>` : ''}
+  </section>
+
   ${cast.length ? `
-  <section style="margin-bottom:36px;" aria-label="Cast">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">Top Cast</h2>
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Cast">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Top Cast</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;">
       ${cast.map(person => `
       <div style="text-align:center;">
@@ -1432,29 +1723,56 @@ app.get('/tv/:idSlug', async (req, res) => {
   </section>` : ''}
 
   ${trailer ? `
-  <section style="margin-bottom:36px;" aria-label="Official Trailer">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">Official Trailer</h2>
-    <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;">
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Official Trailer">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Official Trailer</h2>
+    <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;max-width:960px;">
       <iframe src="https://www.youtube-nocookie.com/embed/${escHtml(trailer.key)}?rel=0&modestbranding=1" title="${escHtml(title)} — Official Trailer" loading="lazy" allowfullscreen style="width:100%;height:100%;border:none;" allow="encrypted-media"></iframe>
     </div>
   </section>` : ''}
 
-  ${watchProviders.length ? `
-  <section style="margin-bottom:36px;" aria-label="Where to Watch">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">Where to Watch</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;">
-      ${watchProviders.map(p => `
-      <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;">
-        ${p.logo_path ? `<img src="https://image.tmdb.org/t/p/original${p.logo_path}" alt="${escHtml(p.provider_name)} logo" width="36" height="36" loading="lazy" style="border-radius:8px;">` : ''}
-        <span style="color:#fff;font-weight:600;">${escHtml(p.provider_name)}</span>
-      </div>`).join('')}
+  <!-- FAQ SECTION -->
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Frequently Asked Questions">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Frequently Asked Questions</h2>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;" open>
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Is ${escHtml(title)} available in Hindi?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqHindiAnswer)}</p>
+      </details>
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Where can I watch ${escHtml(title)} in India?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqWatchAnswer)}</p>
+      </details>
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Who stars in ${escHtml(title)}?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqCastAnswer)}</p>
+      </details>
+      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
+        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">What is the release date and seasons count of ${escHtml(title)}?</summary>
+        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqReleaseAnswer)}</p>
+      </details>
     </div>
-    ${providerLink ? `<p style="margin-top:12px;"><a href="${escHtml(providerLink)}" target="_blank" rel="nofollow noopener" style="color:#00d2ff;">View all providers →</a></p>` : ''}
+  </section>
+
+  <!-- INTERNAL LINKING EXPLORE SECTION -->
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Explore Related Categories">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:14px;">Explore Related TV Shows</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      ${genres.map(g => `<a href="/genre/${slugify(g.name)}" class="genre-pill" style="padding:6px 16px;">Best ${escHtml(g.name)} Shows</a>`).join('')}
+      <a href="/tv" class="genre-pill" style="padding:6px 16px;">Top TV Series</a>
+      <a href="/hindi-dubbed-movies" class="genre-pill" style="padding:6px 16px;">Hindi Dubbed Catalog</a>
+      <a href="/new-ott-releases-this-week" class="genre-pill" style="padding:6px 16px;">New OTT Releases</a>
+    </div>
+  </section>
+
+  ${recItems.length ? `
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Recommended For You">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Recommended For You</h2>
+    <div class="movies-grid">${recItems.map(m => posterCard(m, 'tv')).join('')}</div>
   </section>` : ''}
 
   ${similarItems.length ? `
-  <section style="margin-bottom:36px;" aria-label="More Like This">
-    <h2 style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:16px;">More Like This</h2>
+  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="More Like This">
+    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">More Like This</h2>
     <div class="movies-grid">${similarItems.map(m => posterCard(m, 'tv')).join('')}</div>
   </section>` : ''}
 </main>`;
@@ -1646,6 +1964,363 @@ app.get('/genre/:slug', async (req, res) => {
   } catch (err) {
     console.error(`[SSR /genre/${slug}]`, err.message);
     res.status(500).send(render500());
+  }
+});
+
+
+// ─── SEO Landing Pages ────────────────────────────────────────────────────────
+
+// /hindi-dubbed-movies (all Hindi dubbed movies — broad discover)
+app.get('/hindi-dubbed-movies', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/hindi-dubbed-movies`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'Hindi Dubbed Movies 2026 — Watch Hindi Dubbed Films Online | MOVIE REDX',
+      metaDesc: 'Discover the best Hindi dubbed movies from Hollywood, South Indian, and international cinema. Find trailers, cast, and where to stream Hindi dubbed films in India.',
+      canonical,
+      heading: 'Hindi Dubbed Movies',
+      subheading: 'Explore a massive library of Hindi dubbed movies from Hollywood, South Indian cinema, and international releases — all available to watch on leading Indian OTT platforms.',
+      breadcrumbs: [{ name: 'Home', url: SITE_URL + '/' }, { name: 'Hindi Dubbed Movies', url: canonical }],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_original_language: 'hi', sort_by: 'popularity.desc', watch_region: 'IN' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /hindi-dubbed-movies]', err.message); res.status(500).send(render500()); }
+});
+
+// /hindi-dubbed-south-movies
+app.get('/hindi-dubbed-south-movies', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/hindi-dubbed-south-movies`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'South Indian Hindi Dubbed Movies — Telugu, Tamil, Malayalam | MOVIE REDX',
+      metaDesc: 'Watch the best South Indian movies in Hindi dubbed — Tamil, Telugu, Malayalam, and Kannada blockbusters. Find cast, trailers, and OTT streaming options in India.',
+      canonical,
+      heading: 'South Indian Hindi Dubbed Movies',
+      subheading: 'The finest Telugu, Tamil, Malayalam, and Kannada blockbusters dubbed in Hindi — enjoy action-packed Southern cinema with Hindi audio on your favourite OTT platforms.',
+      breadcrumbs: [{ name: 'Home', url: SITE_URL + '/' }, { name: 'Hindi Dubbed', url: SITE_URL + '/hindi-dubbed-movies' }, { name: 'South Indian', url: canonical }],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_original_language: 'te|ta|kn|ml', sort_by: 'popularity.desc', watch_region: 'IN' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /hindi-dubbed-south-movies]', err.message); res.status(500).send(render500()); }
+});
+
+// /hindi-dubbed-hollywood-movies
+app.get('/hindi-dubbed-hollywood-movies', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/hindi-dubbed-hollywood-movies`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'Hollywood Hindi Dubbed Movies — English Films in Hindi | MOVIE REDX',
+      metaDesc: 'Explore Hollywood movies dubbed in Hindi. Watch top English-language films with Hindi audio — Marvel, DC, action, sci-fi, and more. Stream on OTT in India.',
+      canonical,
+      heading: 'Hollywood Hindi Dubbed Movies',
+      subheading: 'Top Hollywood blockbusters available with Hindi dubbed audio — from Marvel and DC to action thrillers and sci-fi epics, all streamable on Indian OTT platforms.',
+      breadcrumbs: [{ name: 'Home', url: SITE_URL + '/' }, { name: 'Hindi Dubbed', url: SITE_URL + '/hindi-dubbed-movies' }, { name: 'Hollywood', url: canonical }],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_original_language: 'en', sort_by: 'popularity.desc', watch_region: 'IN' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /hindi-dubbed-hollywood-movies]', err.message); res.status(500).send(render500()); }
+});
+
+// /new-ott-releases-this-week
+app.get('/new-ott-releases-this-week', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/new-ott-releases-this-week`;
+  const today = new Date();
+  const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const todayStr = today.toISOString().split('T')[0];
+  const weekAgoStr = weekAgo.toISOString().split('T')[0];
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'New OTT Releases This Week in India — Latest Movies on Streaming | MOVIE REDX',
+      metaDesc: 'Check out the latest movies and shows released on OTT platforms in India this week. Netflix, Prime Video, JioHotstar, and more — updated daily.',
+      canonical,
+      heading: 'New OTT Releases This Week',
+      subheading: 'Fresh arrivals on Indian streaming platforms this week — discover newly added movies and shows on Netflix, Amazon Prime Video, Disney+ Hotstar, and JioCinema.',
+      breadcrumbs: [{ name: 'Home', url: SITE_URL + '/' }, { name: 'New OTT Releases', url: canonical }],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { 'primary_release_date.gte': weekAgoStr, 'primary_release_date.lte': todayStr, watch_region: 'IN', with_watch_monetization_types: 'flatrate|rent|buy', sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /new-ott-releases-this-week]', err.message); res.status(500).send(render500()); }
+});
+
+// /upcoming-movies-india
+app.get('/upcoming-movies-india', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/upcoming-movies-india`;
+  const today = new Date().toISOString().split('T')[0];
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'Upcoming Movies in India 2026 — Release Dates & Trailers | MOVIE REDX',
+      metaDesc: 'Preview upcoming movie releases in India for 2026. Get release dates, trailers, and cast details for the most anticipated Bollywood, Hollywood, and South Indian films.',
+      canonical,
+      heading: 'Upcoming Movies in India',
+      subheading: 'Stay ahead of the curve — browse upcoming theatrical and OTT movie releases in India with trailers, cast info, and confirmed release dates.',
+      breadcrumbs: [{ name: 'Home', url: SITE_URL + '/' }, { name: 'Upcoming Movies India', url: canonical }],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { 'primary_release_date.gte': today, region: 'IN', sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /upcoming-movies-india]', err.message); res.status(500).send(render500()); }
+});
+
+// /top-rated-movies
+app.get('/top-rated-movies', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/top-rated-movies`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'Top Rated Movies of All Time — Highest Rated Films | MOVIE REDX',
+      metaDesc: 'Browse the highest-rated movies of all time, ranked by audience votes. Find trailers, cast credits, and streaming info for the best films ever made.',
+      canonical,
+      heading: 'Top Rated Movies of All Time',
+      subheading: 'The greatest films ever made, ranked by millions of audience votes worldwide — from timeless classics to modern masterpieces.',
+      breadcrumbs: [{ name: 'Home', url: SITE_URL + '/' }, { name: 'Top Rated Movies', url: canonical }],
+      tmdbEndpoint: '/movie/top_rated',
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /top-rated-movies]', err.message); res.status(500).send(render500()); }
+});
+
+// Genre-specific Hindi Dubbed pages
+const hindiDubbedGenrePages = [
+  { slug: 'best-hindi-dubbed-action-movies', genreId: 28, genreName: 'Action' },
+  { slug: 'best-hindi-dubbed-thriller-movies', genreId: 53, genreName: 'Thriller' },
+  { slug: 'best-hindi-dubbed-horror-movies', genreId: 27, genreName: 'Horror' },
+  { slug: 'best-hindi-dubbed-comedy-movies', genreId: 35, genreName: 'Comedy' },
+  { slug: 'best-hindi-dubbed-sci-fi-movies', genreId: 878, genreName: 'Sci-Fi' },
+];
+hindiDubbedGenrePages.forEach(({ slug, genreId, genreName }) => {
+  app.get(`/${slug}`, async (req, res) => {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const canonical = `${SITE_URL}/${slug}`;
+    try {
+      await renderCategoryPage(req, res, {
+        pageTitle: `Best Hindi Dubbed ${genreName} Movies 2026 — Watch ${genreName} Films in Hindi | MOVIE REDX`,
+        metaDesc: `Watch the best ${genreName} movies dubbed in Hindi. Discover top ${genreName.toLowerCase()} films from Hollywood and South India with Hindi audio, trailers, and OTT streaming info.`,
+        canonical,
+        heading: `Best Hindi Dubbed ${genreName} Movies`,
+        subheading: `Top-rated ${genreName.toLowerCase()} movies available with Hindi dubbed audio — from pulse-pounding Hollywood blockbusters to South Indian ${genreName.toLowerCase()} hits.`,
+        breadcrumbs: [
+          { name: 'Home', url: SITE_URL + '/' },
+          { name: 'Hindi Dubbed', url: SITE_URL + '/hindi-dubbed-movies' },
+          { name: genreName, url: canonical }
+        ],
+        tmdbEndpoint: '/discover/movie',
+        tmdbParams: { with_genres: genreId, sort_by: 'popularity.desc', watch_region: 'IN' },
+        mediaType: 'movie',
+        currentPage: page
+      });
+    } catch (err) { console.error(`[SSR /${slug}]`, err.message); res.status(500).send(render500()); }
+  });
+});
+
+// /movies/:year (year pages)
+app.get('/movies/:year', async (req, res) => {
+  const year = parseInt(req.params.year);
+  if (isNaN(year) || year < 1900 || year > 2030) return res.status(404).send(render404());
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/movies/${year}`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: `Best Movies of ${year} — Films Released in ${year} | MOVIE REDX`,
+      metaDesc: `Discover the best movies released in ${year}. Browse trailers, cast credits, ratings, and where to stream ${year} films in India on MOVIE REDX.`,
+      canonical,
+      heading: `Movies Released in ${year}`,
+      subheading: `Browse all popular films from ${year} — from blockbusters to hidden gems, find cast details, trailers, and streaming availability.`,
+      breadcrumbs: [
+        { name: 'Home', url: SITE_URL + '/' },
+        { name: 'Movies', url: SITE_URL + '/movies' },
+        { name: String(year), url: canonical }
+      ],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { primary_release_year: year, sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error(`[SSR /movies/${year}]`, err.message); res.status(500).send(render500()); }
+});
+
+// /language/:lang (language pages)
+const LANG_MAP = {
+  hi: 'Hindi',
+  en: 'English',
+  ta: 'Tamil',
+  te: 'Telugu',
+  ml: 'Malayalam',
+  kn: 'Kannada',
+  ko: 'Korean',
+  ja: 'Japanese',
+  fr: 'French',
+  es: 'Spanish',
+};
+app.get('/language/:lang', async (req, res) => {
+  const lang = req.params.lang;
+  const langName = LANG_MAP[lang];
+  if (!langName) return res.status(404).send(render404());
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/language/${lang}`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: `${langName} Movies — Best ${langName} Language Films | MOVIE REDX`,
+      metaDesc: `Discover the best ${langName} language movies. Browse trailers, cast credits, ratings, and streaming availability for ${langName} cinema on MOVIE REDX.`,
+      canonical,
+      heading: `${langName} Language Movies`,
+      subheading: `Explore popular ${langName} movies — find cast, trailers, ratings, and where to stream the best ${langName} cinema.`,
+      breadcrumbs: [
+        { name: 'Home', url: SITE_URL + '/' },
+        { name: 'Movies', url: SITE_URL + '/movies' },
+        { name: langName, url: canonical }
+      ],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_original_language: lang, sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error(`[SSR /language/${lang}]`, err.message); res.status(500).send(render500()); }
+});
+
+// /netflix-hindi-dubbed
+app.get('/netflix-hindi-dubbed', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/netflix-hindi-dubbed`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'Netflix Hindi Dubbed Movies 2026 — Hindi Films on Netflix India | MOVIE REDX',
+      metaDesc: 'Browse Hindi dubbed movies on Netflix India. Find the best Hollywood and South Indian films available with Hindi audio on Netflix — trailers, cast, and ratings.',
+      canonical,
+      heading: 'Netflix Hindi Dubbed Movies',
+      subheading: 'The best Hindi dubbed movies streaming right now on Netflix India — Hollywood blockbusters, South Indian hits, and international cinema with Hindi audio.',
+      breadcrumbs: [
+        { name: 'Home', url: SITE_URL + '/' },
+        { name: 'Hindi Dubbed', url: SITE_URL + '/hindi-dubbed-movies' },
+        { name: 'Netflix', url: canonical }
+      ],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_watch_providers: '8', watch_region: 'IN', sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /netflix-hindi-dubbed]', err.message); res.status(500).send(render500()); }
+});
+
+// /prime-video-hindi-dubbed
+app.get('/prime-video-hindi-dubbed', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/prime-video-hindi-dubbed`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'Prime Video Hindi Dubbed Movies 2026 — Hindi Films on Amazon | MOVIE REDX',
+      metaDesc: 'Discover Hindi dubbed movies on Amazon Prime Video India. Watch Hollywood, South Indian, and international films with Hindi audio — cast, trailers, and ratings.',
+      canonical,
+      heading: 'Prime Video Hindi Dubbed Movies',
+      subheading: 'Popular Hindi dubbed movies streaming on Amazon Prime Video India — from action thrillers to family dramas, watch in Hindi on your favourite screen.',
+      breadcrumbs: [
+        { name: 'Home', url: SITE_URL + '/' },
+        { name: 'Hindi Dubbed', url: SITE_URL + '/hindi-dubbed-movies' },
+        { name: 'Prime Video', url: canonical }
+      ],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_watch_providers: '119', watch_region: 'IN', sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /prime-video-hindi-dubbed]', err.message); res.status(500).send(render500()); }
+});
+
+// /jiohotstar-hindi-dubbed
+app.get('/jiohotstar-hindi-dubbed', async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const canonical = `${SITE_URL}/jiohotstar-hindi-dubbed`;
+  try {
+    await renderCategoryPage(req, res, {
+      pageTitle: 'JioHotstar Hindi Dubbed Movies 2026 — Hindi Films on Hotstar | MOVIE REDX',
+      metaDesc: 'Browse Hindi dubbed movies on JioHotstar (Disney+ Hotstar). Watch top Hollywood and South Indian films with Hindi audio — cast, trailers, and streaming info.',
+      canonical,
+      heading: 'JioHotstar Hindi Dubbed Movies',
+      subheading: 'Top Hindi dubbed movies streaming on JioHotstar — featuring Disney, Marvel, Star Wars, and South Indian blockbusters, all available in Hindi audio.',
+      breadcrumbs: [
+        { name: 'Home', url: SITE_URL + '/' },
+        { name: 'Hindi Dubbed', url: SITE_URL + '/hindi-dubbed-movies' },
+        { name: 'JioHotstar', url: canonical }
+      ],
+      tmdbEndpoint: '/discover/movie',
+      tmdbParams: { with_watch_providers: '122|220', watch_region: 'IN', sort_by: 'popularity.desc' },
+      mediaType: 'movie',
+      currentPage: page
+    });
+  } catch (err) { console.error('[SSR /jiohotstar-hindi-dubbed]', err.message); res.status(500).send(render500()); }
+});
+
+// ─── API: Contact Form ────────────────────────────────────────────────────────
+app.post('/api/contact', (req, res) => {
+  try {
+    const { name, email, subject, message } = req.body;
+    if (!name || !email || !message) {
+      return res.json({ success: false, error: 'Name, email, and message are required.' });
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.json({ success: false, error: 'Invalid email address.' });
+    }
+    const messagesFile = path.join(DATA_DIR, 'messages.json');
+    let messages = [];
+    try { messages = JSON.parse(fs.readFileSync(messagesFile, 'utf8')); } catch {}
+    messages.push({ name, email, subject: subject || 'General', message, timestamp: new Date().toISOString() });
+    fs.writeFileSync(messagesFile, JSON.stringify(messages, null, 2));
+    res.json({ success: true, message: 'Thank you for your message! We will respond soon.' });
+  } catch (err) {
+    console.error('[API /api/contact] Error:', err.message);
+    res.json({ success: false, error: 'Server error. Please try again later.' });
+  }
+});
+
+// ─── API: Newsletter Subscribe/Unsubscribe ────────────────────────────────────
+app.post('/api/newsletter/subscribe', (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.json({ success: false, error: 'Email is required.' });
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) return res.json({ success: false, error: 'Invalid email address.' });
+    const subFile = path.join(DATA_DIR, 'subscribers.json');
+    let subs = [];
+    try { subs = JSON.parse(fs.readFileSync(subFile, 'utf8')); } catch {}
+    if (subs.find(s => s.email === email)) return res.json({ success: true, message: 'You are already subscribed!' });
+    subs.push({ email, subscribedAt: new Date().toISOString() });
+    fs.writeFileSync(subFile, JSON.stringify(subs, null, 2));
+    res.json({ success: true, message: 'Subscribed successfully! You will get OTT release alerts.' });
+  } catch (err) {
+    console.error('[API /api/newsletter/subscribe] Error:', err.message);
+    res.json({ success: false, error: 'Server error.' });
+  }
+});
+
+app.post('/api/newsletter/unsubscribe', (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return res.json({ success: false, error: 'Email is required.' });
+    const subFile = path.join(DATA_DIR, 'subscribers.json');
+    let subs = [];
+    try { subs = JSON.parse(fs.readFileSync(subFile, 'utf8')); } catch {}
+    const before = subs.length;
+    subs = subs.filter(s => s.email !== email);
+    fs.writeFileSync(subFile, JSON.stringify(subs, null, 2));
+    res.json({ success: true, message: before > subs.length ? 'Unsubscribed successfully.' : 'Email was not found in our list.' });
+  } catch (err) {
+    console.error('[API /api/newsletter/unsubscribe] Error:', err.message);
+    res.json({ success: false, error: 'Server error.' });
   }
 });
 

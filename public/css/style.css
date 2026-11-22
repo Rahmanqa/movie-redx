@@ -1859,3 +1859,175 @@ header {
     margin-bottom: 20px;
   }
 }
+
+/* ─── SOCIAL SHARE BUTTONS & ENHANCED DETAIL MOBILE STYLES ─── */
+.detail-share-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.share-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+.share-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+  color: #fff;
+}
+.share-wa {
+  border-color: rgba(37, 211, 102, 0.4);
+  color: #25d366;
+}
+.share-wa:hover {
+  background: rgba(37, 211, 102, 0.2);
+  border-color: #25d366;
+}
+.share-tg {
+  border-color: rgba(0, 136, 204, 0.4);
+  color: #0088cc;
+}
+.share-tg:hover {
+  background: rgba(0, 136, 204, 0.2);
+  border-color: #0088cc;
+}
+.share-x {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #e2e8f0;
+}
+.share-copy {
+  background: rgba(0, 210, 255, 0.1);
+  border-color: rgba(0, 210, 255, 0.35);
+  color: #00d2ff;
+}
+.share-copy:hover {
+  background: rgba(0, 210, 255, 0.25);
+  color: #fff;
+}
+
+/* FAQ Details Accordion */
+details summary {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+details summary::-webkit-details-marker {
+  display: none;
+}
+details summary::after {
+  content: '+';
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cyan-primary);
+  transition: transform 0.2s ease;
+}
+details[open] summary::after {
+  content: '−';
+  transform: rotate(180deg);
+}
+
+/* Responsive polish for Mobile & Tablet (<=860px) */
+@media (max-width: 860px) {
+  .detail-hero-box {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 18px !important;
+    margin: 20px auto 30px !important;
+    padding: 0 16px !important;
+    text-align: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .detail-poster-wrap {
+    width: 175px !important;
+    max-width: 55vw !important;
+    margin: 0 auto !important;
+  }
+  .detail-poster {
+    border-radius: 14px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8) !important;
+  }
+  .detail-info-wrap {
+    width: 100% !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .detail-title {
+    font-size: 1.65rem !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    margin-bottom: 8px !important;
+    word-break: break-word !important;
+  }
+  .detail-title .detail-year {
+    font-size: 1.15rem !important;
+    display: inline-block !important;
+  }
+  .detail-tagline {
+    font-size: 0.9rem !important;
+    margin-bottom: 10px !important;
+  }
+  .detail-badges {
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+  .detail-genres {
+    justify-content: center !important;
+    gap: 6px !important;
+    margin-bottom: 16px !important;
+  }
+  .detail-cta-wrap {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin: 6px 0 18px !important;
+  }
+  .btn-watch-now-cta {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    padding: 14px 28px !important;
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    border-radius: 50px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  .detail-share-bar {
+    justify-content: center !important;
+    margin-top: 14px !important;
+  }
+  .detail-director {
+    text-align: center !important;
+    font-size: 0.9rem !important;
+    margin-bottom: 10px !important;
+  }
+  .detail-synopsis {
+    text-align: left !important;
+    font-size: 0.92rem !important;
+    line-height: 1.65 !important;
+    color: #cbd5e1 !important;
+    margin-bottom: 20px !important;
+  }
+}

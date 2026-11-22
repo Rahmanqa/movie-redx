@@ -1,9 +1,10 @@
-// MOVIE REDX Service Worker
-const CACHE_NAME = 'movie-redx-v2';
+// MOVIE REDX Service Worker with Offline Fallback
+const CACHE_NAME = 'movie-redx-v3';
 const STATIC_ASSETS = [
+  '/',
+  '/offline.html',
   '/css/style.css',
   '/css/player.css',
-  '/js/app.js',
   '/manifest.json',
   '/favicon-32x32.png',
   '/apple-touch-icon.png'
@@ -38,21 +39,29 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // Never intercept search engine crawlers, sitemap, robots, API, HTML page routes
+  // Never intercept crawlers, sitemap, robots, API
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname === '/sitemap.xml' ||
     url.pathname === '/robots.txt' ||
-    url.pathname === '/health' ||
-    event.request.headers.get('accept')?.includes('text/html') ||
-    event.request.headers.get('user-agent')?.includes('bot') ||
-    event.request.headers.get('user-agent')?.includes('crawl') ||
-    event.request.headers.get('user-agent')?.includes('spider')
+    url.pathname === '/health'
   ) {
     return; // Pass through straight to network
   }
 
-  // Network-first for everything else, fallback to cache for static CSS/JS
+  // For HTML navigation requests: Network first, fallback to offline.html
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedOffline = await cache.match('/offline.html');
+        return cachedOffline || new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      })
+    );
+    return;
+  }
+
+  // Network-first for everything else, fallback to cache for static assets
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))
   );

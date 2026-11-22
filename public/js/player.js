@@ -17,38 +17,38 @@ const TMDB_AVATAR_BASE = 'https://image.tmdb.org/t/p/w185';
 const CONTINUE_WATCHING_KEY = 'movieredx_continue_watching';
 const WATCHLIST_KEY = 'movieredx_watchlist';
 
-// Default Fallback Streaming Embed Servers (verified working 2025-2026)
+// Default Fallback Streaming Embed Servers (verified working Nov 2026)
 const DEFAULT_SERVERS = [
   {
     "id": "server_1_hindi",
-    "name": "Server 1",
+    "name": "Server 1 🇮🇳",
     "movieTemplate": "/player/hindi?id={id}&type=movie",
     "tvTemplate": "/player/hindi?id={id}&type=tv&s={s}&e={e}",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "Dedicated HD Hindi Dubbed Server (Direct Stream)"
+    "hindiNote": "CastleTV HD Hindi Dubbed (Direct Stream)"
   },
   {
     "id": "server_2_hindi",
-    "name": "Server 2",
-    "movieTemplate": "https://vidlink.pro/movie/{id}?primaryLang=hi&autoplay=true&title=true",
-    "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?primaryLang=hi&autoplay=true&title=true",
+    "name": "Server 2 🇮🇳",
+    "movieTemplate": "https://vidsrc.me/embed/movie?tmdb={id}",
+    "tvTemplate": "https://vidsrc.me/embed/tv?tmdb={id}&season={s}&episode={e}",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "VidLink Multi-Audio (Hindi Priority)"
+    "hindiNote": "VidSrc Multi-Audio (Select Hindi in Player)"
   },
   {
     "id": "server_3_hindi",
-    "name": "Server 3",
-    "movieTemplate": "https://player.videasy.to/movie/{id}?lang=hi",
-    "tvTemplate": "https://player.videasy.to/tv/{id}/{s}/{e}?lang=hi",
+    "name": "Server 3 🇮🇳",
+    "movieTemplate": "https://nontongo.win/embed/movie/{id}",
+    "tvTemplate": "https://nontongo.win/embed/tv/{id}/{s}/{e}",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "Videasy Multi-Audio (Hindi Priority)"
+    "hindiNote": "NonTongo Multi-Source (Select Hindi in Player)"
   },
   {
     "id": "server_4_english",
-    "name": "Server 4",
+    "name": "Server 4 🇬🇧",
     "movieTemplate": "https://vidlink.pro/movie/{id}?autoplay=true&title=true",
     "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?autoplay=true&title=true",
     "type": "embed",
@@ -56,9 +56,9 @@ const DEFAULT_SERVERS = [
   },
   {
     "id": "server_5_english",
-    "name": "Server 5",
-    "movieTemplate": "https://vidsrc.pm/embed/movie/{id}",
-    "tvTemplate": "https://vidsrc.pm/embed/tv/{id}/{s}/{e}",
+    "name": "Server 5 🇬🇧",
+    "movieTemplate": "https://vidcore.org/embed/movie/{id}",
+    "tvTemplate": "https://vidcore.org/embed/tv/{id}/{s}/{e}",
     "type": "embed",
     "lang": "en"
   }

@@ -4,6 +4,7 @@ out/
 build/
 .DS_Store
 *.log
+scratch/
 .env.local
 .env.development.local
 .env.test.local
