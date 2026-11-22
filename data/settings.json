@@ -10,25 +10,25 @@
       "tvTemplate": "/player/hindi?id={id}&type=tv&s={s}&e={e}",
       "type": "embed",
       "lang": "hi",
-      "hindiNote": "Dedicated Hindi Dubbed Server (HD Direct Stream)"
+      "hindiNote": "Dedicated HD Hindi Dubbed Server (Direct Stream)"
     },
     {
       "id": "server_2_hindi",
       "name": "Server 2 🇮🇳",
+      "movieTemplate": "/player/indstream?id={id}&imdb={imdb}&type=movie",
+      "tvTemplate": "/player/indstream?id={id}&imdb={imdb}&type=tv&s={s}&e={e}",
+      "type": "embed",
+      "lang": "hi",
+      "hindiNote": "Dedicated Hindi Dubbed Server (8Stream CDN)"
+    },
+    {
+      "id": "server_3_hindi",
+      "name": "Server 3 🇮🇳",
       "movieTemplate": "https://vidlink.pro/movie/{id}?primaryLang=hi&autoplay=true&title=true",
       "tvTemplate": "https://vidlink.pro/tv/{id}/{s}/{e}?primaryLang=hi&autoplay=true&title=true",
       "type": "embed",
       "lang": "hi",
       "hindiNote": "Dedicated Hindi Dubbed Server (Auto Hindi Audio)"
-    },
-    {
-      "id": "server_3_hindi",
-      "name": "Server 3 🇮🇳",
-      "movieTemplate": "/player/hindi?id={id}&type=movie&res=1080",
-      "tvTemplate": "/player/hindi?id={id}&type=tv&s={s}&e={e}&res=1080",
-      "type": "embed",
-      "lang": "hi",
-      "hindiNote": "Dedicated Hindi Dubbed Server (Full HD 1080p)"
     },
     {
       "id": "server_4_english",

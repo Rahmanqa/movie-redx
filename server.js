@@ -759,9 +759,106 @@ app.get('/api/stream/hls-proxy', async (req, res) => {
   }
 });
 
-// Dedicated Hindi Player Embed Route
+// Dedicated Hindi Player Embed Route (Server 1)
 app.get('/player/hindi', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'player-hindi.html'));
+});
+
+// Dedicated 8Stream / IndStream Hindi Dubbed Player Embed Route (Server 2 - from himanshu8443/8StreamApi)
+let cachedIndStreamDomain = null;
+let indStreamDomainExpiry = 0;
+
+async function getIndStreamDomain() {
+  const now = Date.now();
+  if (cachedIndStreamDomain && now < indStreamDomainExpiry) return cachedIndStreamDomain;
+  try {
+    const r = await fetch('https://allmovieland.link/player.js', { signal: AbortSignal.timeout(5000) });
+    const text = await r.text();
+    const match = text.match(/const AwsIndStreamDomain\s*=\s*'([^']+)'/);
+    if (match && match[1]) {
+      cachedIndStreamDomain = match[1].replace(/\/+$/, '');
+      indStreamDomainExpiry = now + 2 * 60 * 60 * 1000;
+      return cachedIndStreamDomain;
+    }
+  } catch (err) {
+    console.warn('[IndStream] Domain lookup fallback:', err.message);
+  }
+  return 'https://geffe448mik.com';
+}
+
+app.get('/player/indstream', async (req, res) => {
+  const { id, tmdb, imdb, type = 'movie' } = req.query;
+  const tmdbId = String(id || tmdb || '550').trim();
+  let imdbId = String(imdb || '').trim();
+
+  // If no valid IMDb ID provided, fetch it from TMDB
+  if (!imdbId || !imdbId.startsWith('tt')) {
+    try {
+      if (type === 'tv') {
+        const ext = await fetchTmdb(`/tv/${tmdbId}/external_ids`);
+        if (ext && ext.imdb_id) imdbId = ext.imdb_id;
+      } else {
+        const m = await fetchTmdb(`/movie/${tmdbId}`);
+        if (m && m.imdb_id) imdbId = m.imdb_id;
+      }
+    } catch (e) {
+      console.warn('[IndStream] Failed to resolve IMDb ID:', e.message);
+    }
+  }
+
+  const domain = await getIndStreamDomain();
+  const playerTarget = (imdbId && imdbId.startsWith('tt'))
+    ? `${domain}/play/${imdbId}`
+    : `https://vidlink.pro/${type === 'tv' ? 'tv' : 'movie'}/${tmdbId}?primaryLang=hi&autoplay=true&title=true`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOVIE REDX - Hindi Player 2 (8Stream CDN)</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:100%; height:100%; background:#000; color:#fff; overflow:hidden; }
+    iframe { width:100%; height:100%; border:0; background:#000; display:block; }
+    .badge-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0.85;
+      transition: opacity 0.3s ease;
+    }
+    body:hover .badge-bar { opacity: 1; }
+    .badge {
+      background: linear-gradient(135deg, rgba(255, 153, 51, 0.4), rgba(19, 136, 8, 0.4));
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 153, 51, 0.6);
+      color: #ffca80;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="badge-bar">
+    <span class="badge">🇮🇳 Hindi Dubbed (Server 2)</span>
+  </div>
+  <iframe src="${playerTarget}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+</body>
+</html>`;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  return res.send(html);
 });
 
 // --- ADMIN & LOCAL MOVIES API ROUTES ---
