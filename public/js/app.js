@@ -92,49 +92,7 @@ function getContinueWatching() {
 
 function renderContinueWatching() {
   const section = document.getElementById('continue-watching-section');
-  const grid = document.getElementById('continue-grid');
-  if (!section || !grid) return;
-
-  const items = getContinueWatching();
-  if (items.length === 0) {
-    section.style.display = 'none';
-    return;
-  }
-
-  section.style.display = 'block';
-  let html = '';
-  items.slice(0, 6).forEach(item => {
-    const backdropUrl = item.backdrop ? (item.backdrop.startsWith('http') ? item.backdrop : TMDB_BACKDROP_BASE + item.backdrop) : (item.poster ? (item.poster.startsWith('http') ? item.poster : TMDB_IMG_BASE + item.poster) : 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500');
-    const watchUrl = item.tmdbId ? `watch.html?tmdb=${item.tmdbId}${item.type === 'tv' ? `&type=tv&s=${item.season || 1}&e=${item.episode || 1}` : ''}` : `watch.html?id=${encodeURIComponent(item.id)}`;
-
-    html += `
-      <div class="continue-card">
-        <a href="${watchUrl}">
-          <div class="continue-thumb">
-            <img src="${backdropUrl}" alt="${item.title}" loading="lazy" />
-            <div class="card-poster-overlay">
-              <div class="card-play-btn" style="width: 40px; height: 40px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z"/>
-                </svg>
-              </div>
-            </div>
-            <div class="continue-progress-bar">
-              <div class="continue-progress-fill" style="width: ${item.progress || 50}%"></div>
-            </div>
-          </div>
-        </a>
-        <div style="padding: 8px 10px;">
-          <h5 style="font-size: 0.82rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.title}</h5>
-          <div style="display:flex; justify-content:space-between; font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px;">
-            <span>${item.type === 'tv' ? `S${item.season || 1} E${item.episode || 1}` : 'Movie'}</span>
-            <span style="color: var(--primary-glow);">${item.progress ? `${Math.round(item.progress)}% watched` : 'Resume'}</span>
-          </div>
-        </div>
-      </div>
-    `;
-  });
-  grid.innerHTML = html;
+  if (section) section.style.display = 'none';
 }
 
 window.clearContinueWatching = function() {

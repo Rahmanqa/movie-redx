@@ -227,7 +227,7 @@ app.get('/', async (req, res) => {
       `<link rel="canonical" href="${SITE_URL}/">`
     );
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=1800');
+    res.setHeader('Cache-Control', 'no-cache');
     return res.send(noindexHtml);
   }
 
@@ -329,7 +329,7 @@ app.get('/', async (req, res) => {
     );
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=1800');
+    res.setHeader('Cache-Control', 'no-cache');
     res.send(finalHtml);
   } catch (err) {
     console.error('[SSR /] Error:', err.message);
@@ -1623,42 +1623,6 @@ app.get('/movie/:idSlug', async (req, res) => {
     </div>
   </section>` : ''}
 
-  <!-- FAQ SECTION -->
-  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Frequently Asked Questions">
-    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Frequently Asked Questions</h2>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;" open>
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Is ${escHtml(title)} available in Hindi?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqHindiAnswer)}</p>
-      </details>
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Where can I watch ${escHtml(title)} in India?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqWatchAnswer)}</p>
-      </details>
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Who stars in ${escHtml(title)}?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqCastAnswer)}</p>
-      </details>
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">What is the release date and runtime of ${escHtml(title)}?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqReleaseAnswer)}</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- INTERNAL LINKING EXPLORE SECTION -->
-  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Explore Related Categories">
-    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:14px;">Explore Related Cinema</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      ${genres.map(g => `<a href="/genre/${slugify(g.name)}" class="genre-pill" style="padding:6px 16px;">Best ${escHtml(g.name)} Movies</a>`).join('')}
-      ${year ? `<a href="/movies/${year}" class="genre-pill" style="padding:6px 16px;">Movies Released in ${year}</a>` : ''}
-      <a href="/hindi-dubbed-movies" class="genre-pill" style="padding:6px 16px;">Hindi Dubbed Movies</a>
-      <a href="/hindi-dubbed-south-movies" class="genre-pill" style="padding:6px 16px;">South Indian Hindi Dubbed</a>
-      <a href="/hindi-dubbed-hollywood-movies" class="genre-pill" style="padding:6px 16px;">Hollywood Hindi Dubbed</a>
-      <a href="/new-ott-releases-this-week" class="genre-pill" style="padding:6px 16px;">New OTT Releases</a>
-    </div>
-  </section>
-
   ${recItems.length ? `
   <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Recommended For You">
     <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Recommended For You</h2>
@@ -1690,7 +1654,7 @@ app.get('/movie/:idSlug', async (req, res) => {
     html += sharedFooter();
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    res.setHeader('Cache-Control', 'no-cache');
     res.send(html);
   } catch (err) {
     console.error('[SSR /movie] Error:', err.message);
@@ -1900,40 +1864,6 @@ app.get('/tv/:idSlug', async (req, res) => {
     </div>
   </section>` : ''}
 
-  <!-- FAQ SECTION -->
-  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Frequently Asked Questions">
-    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Frequently Asked Questions</h2>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;" open>
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Is ${escHtml(title)} available in Hindi?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqHindiAnswer)}</p>
-      </details>
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Where can I watch ${escHtml(title)} in India?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqWatchAnswer)}</p>
-      </details>
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">Who stars in ${escHtml(title)}?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqCastAnswer)}</p>
-      </details>
-      <details style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 18px;">
-        <summary style="font-weight:700;color:#fff;cursor:pointer;font-size:0.95rem;">What is the release date and seasons count of ${escHtml(title)}?</summary>
-        <p style="color:#94a3b8;font-size:0.9rem;line-height:1.6;margin-top:8px;">${escHtml(faqReleaseAnswer)}</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- INTERNAL LINKING EXPLORE SECTION -->
-  <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Explore Related Categories">
-    <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:14px;">Explore Related TV Shows</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      ${genres.map(g => `<a href="/genre/${slugify(g.name)}" class="genre-pill" style="padding:6px 16px;">Best ${escHtml(g.name)} Shows</a>`).join('')}
-      <a href="/tv" class="genre-pill" style="padding:6px 16px;">Top TV Series</a>
-      <a href="/hindi-dubbed-movies" class="genre-pill" style="padding:6px 16px;">Hindi Dubbed Catalog</a>
-      <a href="/new-ott-releases-this-week" class="genre-pill" style="padding:6px 16px;">New OTT Releases</a>
-    </div>
-  </section>
-
   ${recItems.length ? `
   <section style="margin:0 auto 36px;max-width:1200px;padding:0 20px;" aria-label="Recommended For You">
     <h2 style="font-size:1.35rem;font-weight:800;color:#fff;margin-bottom:16px;">Recommended For You</h2>
@@ -1949,7 +1879,7 @@ app.get('/tv/:idSlug', async (req, res) => {
     html += sharedFooter();
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    res.setHeader('Cache-Control', 'no-cache');
     res.send(html);
   } catch (err) {
     console.error('[SSR /tv] Error:', err.message);

@@ -270,10 +270,11 @@
     }
 
     function loadIframe(url) {
+      // Load external embed in a sandboxed iframe to prevent top-level redirects
       overlay.style.opacity = '0';
       setTimeout(() => { overlay.style.display = 'none'; }, 300);
       const container = document.getElementById('player-container');
-      container.innerHTML = `<iframe src="${url}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`;
+      container.innerHTML = `<iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`;
     }
 
     function fallbackToEmbed() {

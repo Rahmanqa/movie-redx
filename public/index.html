@@ -184,54 +184,6 @@
         <div class="catalog-main-content">
           <!-- CATALOG HEADER: Movies Title, Live Results Count, MediaType Chips & Active Filter Chips -->
           
-          <!-- CONTINUE BROWSING & WATCHING (REPEAT VISITORS) -->
-          <section id="continue-watching-section" style="display:none;margin-bottom:24px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <h3 style="font-size:1.05rem;font-weight:800;color:#fff;">▶ Continue Browsing &amp; Watching</h3>
-              <button type="button" onclick="clearContinueWatching()" style="background:none;border:none;color:#94a3b8;font-size:0.75rem;cursor:pointer;">Clear history</button>
-            </div>
-            <div id="continue-grid" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;"></div>
-          </section>
-
-          <!-- MOVIE OF THE DAY & NEW THIS WEEK STRIPS -->
-          <div class="homepage-discovery-strips" style="margin-bottom:20px;">
-            <div id="motd-banner" style="background:linear-gradient(135deg,rgba(229,9,20,0.18),rgba(15,23,42,0.95));border:1px solid rgba(229,9,20,0.3);border-radius:16px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-              <div style="display:flex;align-items:center;gap:12px;">
-                <span style="font-size:1.6rem;">🏆</span>
-                <div>
-                  <div style="font-size:0.72rem;font-weight:800;letter-spacing:1px;color:#ff6b7a;text-transform:uppercase;">Movie of the Day · Hindi Dubbed Spotlight</div>
-                  <div style="font-size:1rem;font-weight:800;color:#fff;">Trending Cinema Spotlight</div>
-                  <div style="font-size:0.78rem;color:#94a3b8;">Discover today's highlighted movie with full cast, official trailers &amp; where to stream in India.</div>
-                </div>
-              </div>
-              <a href="/hindi-dubbed-movies" class="btn-watch-now-cta" style="padding:8px 20px;font-size:0.85rem;white-space:nowrap;">Explore Collection →</a>
-            </div>
-
-            <!-- NEW THIS WEEK PILLS STRIP -->
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;">
-              <div style="font-size:0.85rem;font-weight:700;color:#fff;white-space:nowrap;">🔥 New This Week:</div>
-              <div style="display:flex;gap:8px;flex-wrap:nowrap;">
-                <a href="/new-ott-releases-this-week" class="genre-pill" style="white-space:nowrap;padding:4px 12px;font-size:0.78rem;">Fresh OTT Releases</a>
-                <a href="/hindi-dubbed-south-movies" class="genre-pill" style="white-space:nowrap;padding:4px 12px;font-size:0.78rem;">South Hits in Hindi</a>
-                <a href="/netflix-hindi-dubbed" class="genre-pill" style="white-space:nowrap;padding:4px 12px;font-size:0.78rem;">Netflix Hindi</a>
-                <a href="/prime-video-hindi-dubbed" class="genre-pill" style="white-space:nowrap;padding:4px 12px;font-size:0.78rem;">Prime Video Hindi</a>
-                <a href="/jiohotstar-hindi-dubbed" class="genre-pill" style="white-space:nowrap;padding:4px 12px;font-size:0.78rem;">JioHotstar</a>
-              </div>
-            </div>
-
-            <!-- OTT RELEASE EMAIL ALERTS BANNER -->
-            <section style="background:linear-gradient(135deg,rgba(0,210,255,0.08),rgba(229,9,20,0.08));border:1px solid rgba(0,210,255,0.2);border-radius:14px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <div>
-                <h4 style="color:#fff;font-size:0.95rem;font-weight:800;margin-bottom:2px;">🔔 Get Hindi Dubbed OTT Alerts</h4>
-                <p style="color:#94a3b8;font-size:0.78rem;margin:0;">Receive email notifications when blockbusters drop on Netflix, Prime Video &amp; Hotstar in India.</p>
-              </div>
-              <form id="home-ott-form" style="display:flex;gap:8px;flex-wrap:wrap;" onsubmit="handleHomeOttSubmit(event)">
-                <input type="email" id="home-ott-email" placeholder="Enter your email" required style="padding:7px 14px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.2);border-radius:30px;color:#fff;font-size:0.82rem;outline:none;min-width:180px;">
-                <button type="submit" style="padding:7px 16px;border-radius:30px;background:linear-gradient(135deg,#e50914,#ff1e27);color:#fff;border:none;font-weight:700;font-size:0.82rem;cursor:pointer;">Get Alerts</button>
-              </form>
-              <div id="home-ott-msg" style="display:none;width:100%;font-size:0.8rem;margin-top:4px;"></div>
-            </section>
-          </div>
 
           <div class="catalog-header-pro">
             <div class="catalog-title-row">
@@ -529,7 +481,7 @@
 
   <!-- SCRIPTS -->
   <script src="js/ads.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=2"></script>
 
   <!-- ADSTERRA SOCIAL BAR (IN-PAGE PUSH) -->
   <script src="https://pl31401480.profitableratecpmnetwork.com/c5/07/e0/c507e042dea65dec4c1a932563878bad.js" async defer></script>

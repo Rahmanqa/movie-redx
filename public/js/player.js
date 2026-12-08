@@ -35,7 +35,7 @@ const DEFAULT_SERVERS = [
     "tvTemplate": "/player/indstream?id={id}&imdb={imdb}&type=tv&s={s}&e={e}",
     "type": "embed",
     "lang": "hi",
-    "hindiNote": "8Stream Indian CDN Hindi Dubbed"
+    "hindiNote": "Super Player (8Stream CDN)"
   },
   {
     "id": "server_3_hindi",
